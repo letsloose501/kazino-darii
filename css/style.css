@@ -1,0 +1,86 @@
+@font-face { font-family: Monocraft; src: url(../assets/fonts/monocraft.woff2) format("woff2"); font-display: block; }
+
+/* Monocraft is drawn on a 9 px grid: sizes stay multiples of 9 so its pixels stay square. */
+:root {
+  --ink: #170d1f; --night: #2a1030; --cream: #fff0cf; --mustard: #f6c344; --mustard-hi: #ffd767;
+  --brass: #b87a2e; --mint: #7bd6a0; --felt: #14604f; --felt-hi: #1f7d5f; --muted: #c9b3c4; --line: #7a4a72;
+  --p: 3px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--night); }
+body { min-height: 100svh; font: 18px/27px Monocraft, "Courier New", monospace; color: var(--cream); overflow-x: hidden; -webkit-font-smoothing: none; }
+canvas { image-rendering: pixelated; }
+#scene { position: fixed; left: 0; top: 0; z-index: -1; }
+
+main { min-height: 100svh; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+header { text-align: center; }
+h1 { font-weight: 400; font-size: 27px; line-height: 27px; display: grid; justify-items: center; gap: 6px; text-shadow: 3px 3px 0 var(--ink); }
+#stage { flex: 1 1 260px; min-height: 236px; width: 100%; max-height: 520px; }
+#side { width: 100%; max-width: 460px; display: grid; gap: 16px; }
+
+/* stepped corners: four shadows around a square box */
+#panel, .btn, #slots button, #sound {
+  border: 0; border-radius: 0; margin: var(--p);
+  box-shadow: 0 calc(var(--p) * -1) 0 0 var(--edge), 0 var(--p) 0 0 var(--edge), calc(var(--p) * -1) 0 0 0 var(--edge), var(--p) 0 0 0 var(--edge);
+}
+#panel { --edge: var(--mustard); background: var(--ink); padding: 14px 16px; min-height: 108px; display: grid; gap: 10px; align-content: center; }
+#panel p { text-wrap: pretty; }
+#panel.done #lead { color: var(--muted); }
+#prize { display: flex; align-items: center; gap: 14px; }
+#prizeIcon { width: 68px; height: 68px; flex: none; }
+h2 { font-weight: 400; font-size: 27px; line-height: 30px; color: var(--mustard); min-width: 0; }
+
+.btn { font: inherit; display: block; text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+#go { --edge: var(--ink); background: linear-gradient(var(--brass), var(--brass)) bottom / 100% 6px no-repeat var(--mustard);
+  color: var(--ink); font-size: 27px; line-height: 30px; padding: 12px 16px 18px; }
+#go:active:not(:disabled) { translate: 0 var(--p); background-size: 100% 3px; }
+#go:disabled { background: var(--line); color: var(--cream); cursor: default; }
+.alt { --edge: var(--mint); background: var(--felt); color: var(--cream); padding: 9px 12px; }
+#row { display: flex; justify-content: center; gap: 22px; }
+#sound { --edge: transparent; width: 52px; height: 52px; padding: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+#sound canvas { width: 34px; height: 34px; }
+
+#slots { list-style: none; padding: 0; display: flex; gap: 10px; }
+#slots button { --edge: var(--line); width: 52px; height: 52px; padding: 0; background: var(--ink); color: var(--muted); font: inherit; font-size: 27px; display: grid; place-items: center; }
+#slots button:not(:disabled) { --edge: var(--mustard); cursor: pointer; }
+#slots button[aria-current] { background: var(--felt); }
+#slots canvas { width: 34px; height: 34px; }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 6px; }
+@media (hover: hover) {
+  #go:hover:not(:disabled) { background-color: var(--mustard-hi); }
+  .alt:hover, #slots button:not(:disabled):hover { background: var(--felt-hi); }
+}
+
+@media (max-width: 759px) and (max-height: 740px) and (orientation: portrait) {
+  main { gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  #stage { min-height: 200px; }
+  #side { gap: 8px; }
+  #go { padding: 8px 12px 14px; }
+  #slots button, #sound { height: 44px; }
+}
+@media (max-width: 359px) { #go { font-size: 18px; } #row { gap: 4px; } #slots { gap: 2px; } }
+@media (min-width: 760px), (orientation: landscape) {
+  main { display: grid; grid-template: "stage head" 1fr "stage side" 1.5fr / minmax(0, 1.25fr) minmax(300px, 1fr); gap: 24px 32px; height: 100svh; min-height: 560px; padding: 20px 40px; }
+  header { grid-area: head; align-self: end; justify-self: center; }
+  #stage { grid-area: stage; max-height: none; height: 100%; min-height: 0; }
+  #side { grid-area: side; align-self: start; justify-self: center; }
+}
+@media (min-width: 1200px) and (min-height: 800px) {
+  body { font-size: 27px; line-height: 38px; }
+  h1, h2, #go { font-size: 36px; line-height: 40px; }
+  #side { max-width: 560px; gap: 22px; }
+  #panel { padding: 22px 26px; min-height: 160px; }
+  #prizeIcon { width: 102px; height: 102px; }
+  #slots button, #sound { width: 78px; height: 78px; font-size: 36px; }
+  #slots canvas, #sound canvas { width: 68px; height: 68px; }
+  #sound canvas { width: 51px; height: 51px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  main { min-height: 0; height: auto; grid-template: "stage head" auto "stage side" auto / 1fr 1fr; gap: 10px 20px; padding: 10px 20px; }
+  #stage { height: calc(100svh - 20px); }
+  #side { gap: 8px; }
+  #panel { min-height: 0; }
+}
